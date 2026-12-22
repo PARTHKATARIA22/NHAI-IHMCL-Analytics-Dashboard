@@ -12,7 +12,7 @@ Full-stack migration of the closed-loop tolling collection dashboard from Google
 
 - **`admin`:** Approve/suspend/delete users, toggle `can_view_dashboard`, assign stretches or specific plazas to `toll_plaza` users, upload/rollback Excel batches, view full analytics.
 - **`ihmcl`:** Upload `.xls` / `.xlsx` summary files, view upload history, and view analytics (when enabled by Admin).
-- **`toll_plaza`:** View analytics strictly scoped on the backend to Admin-assigned stretches and/or toll plazas.
+- **`toll_plaza`:** View collection analytics strictly scoped on the backend to Admin-assigned destination stretches and/or toll plazas.
 
 ## Setup
 
@@ -38,4 +38,15 @@ Full-stack migration of the closed-loop tolling collection dashboard from Google
 
 - **PostgreSQL `DATE` parsing (`server/src/db/pool.ts`):** Overrides `DATE` (OID `1082`) to return raw `YYYY-MM-DD` strings so UTC+ timezones (like IST) do not shift `2026-01-01` back to `2025-12-31`.
 - **Excel ETL (`server/src/services/excelIngestion.ts`):** Uses `createRequire` for SheetJS CJS/ESM compatibility, handles both ISO text and Excel serial dates (`46082`), extracts plazas from both Sheet 1 and Sheet 2, resolves boundary plaza home stretches to prevent `(stretch_id, plaza_order)` collisions, merges duplicate composite keys before `UNNEST` bulk upsert, and normalizes rows whose `stretch` label disagrees with both plazas' home stretch.
-- **Pairwise calculation (`server/src/routes/analytics.ts`):** Runs the greedy adjacent-hop path walk independently per month (falling back to the nearest skip hop only when a direct hop is absent in that month), always walks across all fare types before applying `paymentMode` filtering, and merges monthly hops chronologically. Queries filter by `ep.stretch_id = $1 AND xp.stretch_id = $1` so mis-tagged source rows stay attached to their true corridor.
+- **Plaza-wise collection (`server/src/routes/analytics.ts`, `server/src/services/plazaAnalytics.ts`):** Totals aggregate every eligible transaction by its exit plaza (including cross-stretch origins), using the exit plaza’s home stretch and respecting month, vehicle class and payment filters. All available plazas or a single plaza can be selected. The raw origin/destination data is retained during ingestion. Toll plaza users see only collections at assigned exit plazas or exits in assigned stretches.
+
+## Analytics API
+
+- `GET /api/analytics/filters` returns authorised stretches, plazas, months and vehicle classes.
+- `GET /api/analytics/summary?stretchId=1&plazaId=536123&months=2026-01-01&paymentMode=ALL` returns collection KPIs, plaza totals, class breakdowns and a `hasData` indicator. Omit `plazaId` to include all authorised plazas in the stretch. Optional `vehicleClassIds` and `months` are comma-separated lists. Legacy entry/exit and direction filters are rejected.
+- Excel reports include Summary KPIs, Plaza Collection, Plaza Class Detail and Class Breakdown, using the same results as the dashboard.
+- The original blueprint documents the previous journey-based algorithm for historical reference.
+
+## Tests
+
+Run `cd server && npm test` for the plaza collection and export regression tests. These tests use synthetic data and do not access your configured database.

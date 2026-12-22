@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from 'react';
 import { SlidersHorizontal, X } from 'lucide-react';
 import type {
   ActiveAnalyticsFilters,
-  DirectionMode,
   FilterMonth,
   FilterPlaza,
   FilterStretch,
@@ -50,20 +49,7 @@ export function FilterDrawer({
   if (!open) return null;
 
   const handleStretchChange = (newStretchId: number) => {
-    const plazasInStretch = allPlazas
-      .filter((p) => p.stretchId === newStretchId)
-      .sort((a, b) => a.plazaOrder - b.plazaOrder);
-
-    const first = plazasInStretch[0]?.plazaId ?? 0;
-    const fourthOrLast =
-      plazasInStretch[Math.min(3, Math.max(0, plazasInStretch.length - 1))]?.plazaId ?? first;
-
-    setDraft((prev) => ({
-      ...prev,
-      stretchId: newStretchId,
-      entryPlazaId: first,
-      exitPlazaId: fourthOrLast === first && plazasInStretch.length > 1 ? plazasInStretch[1].plazaId : fourthOrLast,
-    }));
+    setDraft(prev => ({...prev, stretchId: newStretchId, plazaId: null}));
   };
 
   const toggleMonth = (val: string) => {
@@ -88,11 +74,8 @@ export function FilterDrawer({
     });
   };
 
-  const canApply =
-    draft.stretchId > 0 &&
-    draft.entryPlazaId > 0 &&
-    draft.exitPlazaId > 0 &&
-    draft.entryPlazaId !== draft.exitPlazaId;
+  const canApply = stretchPlazas.length > 0 &&
+    (draft.plazaId === null || stretchPlazas.some(p => p.plazaId === draft.plazaId));
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-slate-900/35 backdrop-blur-xs">
@@ -131,83 +114,20 @@ export function FilterDrawer({
             </select>
           </div>
 
-          {/* 2. Entry & Exit Plazas */}
-          <div className="grid grid-cols-1 gap-4">
-            <div>
-              <label className="block text-xs font-semibold uppercase tracking-wide text-slate-500 mb-1.5">
-                Entry Plaza (Origin)
-              </label>
-              <select
-                value={draft.entryPlazaId}
-                onChange={(e) =>
-                  setDraft((prev) => ({ ...prev, entryPlazaId: Number(e.target.value) }))
-                }
-                className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-indigo-500"
-              >
-                {stretchPlazas.map((p) => (
-                  <option key={p.plazaId} value={p.plazaId}>
-                    {p.plazaOrder}. {p.plazaName} ({p.plazaId})
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold uppercase tracking-wide text-slate-500 mb-1.5">
-                Exit Plaza (Destination)
-              </label>
-              <select
-                value={draft.exitPlazaId}
-                onChange={(e) =>
-                  setDraft((prev) => ({ ...prev, exitPlazaId: Number(e.target.value) }))
-                }
-                className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-indigo-500"
-              >
-                {stretchPlazas.map((p) => (
-                  <option key={p.plazaId} value={p.plazaId}>
-                    {p.plazaOrder}. {p.plazaName} ({p.plazaId})
-                  </option>
-                ))}
-              </select>
-              {draft.entryPlazaId === draft.exitPlazaId && (
-                <p className="mt-1 text-xs text-rose-600">
-                  Entry Plaza and Exit Plaza must be different.
-                </p>
-              )}
-            </div>
-          </div>
-
-          {/* 3. Direction Toggle */}
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wide text-slate-500 mb-2">
-              Direction
+            <label htmlFor="toll-plaza" className="block text-xs font-semibold uppercase tracking-wide text-slate-500 mb-1.5">
+              Toll Plaza
             </label>
-            <div className="grid grid-cols-2 gap-2">
-              {(
-                [
-                  { value: 'BOTH', label: 'Forward + Reverse' },
-                  { value: 'FORWARD', label: 'Forward Only' },
-                ] as const
-              ).map((opt) => (
-                <button
-                  key={opt.value}
-                  type="button"
-                  onClick={() =>
-                    setDraft((prev) => ({ ...prev, direction: opt.value as DirectionMode }))
-                  }
-                  className={`rounded-xl border px-3 py-2 text-xs font-medium transition cursor-pointer ${
-                    draft.direction === opt.value
-                      ? 'border-slate-900 bg-slate-900 text-white'
-                      : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
+            <select id="toll-plaza"
+              value={draft.plazaId ?? 'all'}
+              onChange={e => setDraft(prev => ({...prev, plazaId: e.target.value === 'all' ? null : Number(e.target.value)}))}
+              className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900">
+              <option value="all">All available plazas</option>
+              {stretchPlazas.map(p => <option key={p.plazaId} value={p.plazaId}>{p.plazaName} ({p.plazaId})</option>)}
+            </select>
           </div>
 
-          {/* 4. Months Duration */}
+          {/* 3. Months Duration */}
           <div>
             <div className="flex items-center justify-between mb-2">
               <label className="text-xs font-semibold uppercase tracking-wide text-slate-500">
@@ -244,7 +164,7 @@ export function FilterDrawer({
             </div>
           </div>
 
-          {/* 5. Vehicle Classes */}
+          {/* 4. Vehicle Classes */}
           <div>
             <div className="flex items-center justify-between mb-2">
               <label className="text-xs font-semibold uppercase tracking-wide text-slate-500">
@@ -288,7 +208,7 @@ export function FilterDrawer({
             </div>
           </div>
 
-          {/* 6. Payment Mode */}
+          {/* 5. Payment Mode */}
           <div>
             <label className="block text-xs font-semibold uppercase tracking-wide text-slate-500 mb-2">
               Payment Mode

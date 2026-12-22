@@ -1,5 +1,7 @@
 # IHMCL Closed-Loop Tolling Analytics Platform — Project Blueprint
 
+> Historical blueprint. The current dashboard uses exit-plaza collection aggregation instead of the journey-based path logic described below. See README.md for current behaviour.
+
 ## 1. Project Overview & Objective
 
 We are migrating an existing Google Apps Script + Excel (`.xls`/`.xlsx`) closed-loop tolling analytics system to a scalable, full-stack web application.

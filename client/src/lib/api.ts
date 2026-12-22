@@ -21,7 +21,7 @@ export async function apiRequest<T>(
     headers.set('Content-Type', 'application/json');
   }
 
-  if (supabase) {
+  if (supabase && !headers.has('Authorization')) {
     const {
       data: { session },
     } = await supabase.auth.getSession();

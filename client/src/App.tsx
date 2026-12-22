@@ -8,7 +8,7 @@ import { PendingVerificationPage } from './pages/PendingVerificationPage.tsx';
 import { PortalPlaceholderPage } from './pages/PortalPlaceholderPage.tsx';
 
 function AppRouter() {
-  const { configured, session, profile, loading, authError, signOut } = useAuth();
+  const { configured, session, profile, loading, authError, signOut, refreshProfile } = useAuth();
   const [adminView, setAdminView] = useState<'admin' | 'dashboard'>('dashboard');
   const [ihmclView, setIhmclView] = useState<'upload' | 'dashboard'>('upload');
 
@@ -45,7 +45,7 @@ function AppRouter() {
       <main className="min-h-screen bg-slate-50 flex items-center justify-center">
         <div className="flex items-center gap-2.5 text-sm text-slate-600">
           <Loader2 className="h-5 w-5 animate-spin text-indigo-600" />
-          Loading session...
+          {session ? 'Loading your profile…' : 'Loading session…'}
         </div>
       </main>
     );
@@ -63,6 +63,13 @@ function AppRouter() {
           <p className="text-sm text-rose-700">
             {authError || 'Could not load your user profile from the server.'}
           </p>
+          <button
+            type="button"
+            onClick={() => void refreshProfile()}
+            className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-800 hover:bg-slate-50 cursor-pointer mr-2"
+          >
+            Retry
+          </button>
           <button
             type="button"
             onClick={() => void signOut()}

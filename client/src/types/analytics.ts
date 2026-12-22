@@ -1,4 +1,3 @@
-export type DirectionMode = 'FORWARD' | 'BOTH';
 export type PaymentMode = 'ALL' | 'ETC' | 'ANNUAL_PASS';
 
 export interface FilterStretch {
@@ -34,52 +33,31 @@ export interface AnalyticsFiltersResponse {
   vehicleClasses: FilterVehicleClass[];
 }
 
-export interface ClassBreakdownItem {
+export interface CollectionTotals {
+  etcAmount: number;
+  etcCount: number;
+  annualPassAmount: number;
+  annualPassCount: number;
+  totalAmount: number;
+  totalCount: number;
+}
+
+export interface ClassBreakdownItem extends CollectionTotals {
   vehicleClassId: number;
   className: string;
   displayOrder: number;
-  etcAmount: number;
-  etcCount: number;
-  annualPassAmount: number;
-  annualPassCount: number;
-  totalAmount: number;
-  totalCount: number;
 }
 
-export interface SegmentSummaryItem {
-  entryPlazaId: number;
-  entryPlazaName: string;
-  entryPlazaOrder: number;
-  exitPlazaId: number;
-  exitPlazaName: string;
-  exitPlazaOrder: number;
-  etcAmount: number;
-  etcCount: number;
-  annualPassAmount: number;
-  annualPassCount: number;
-  totalAmount: number;
-  totalCount: number;
+export interface PlazaCollection extends FilterPlaza, CollectionTotals {
   classBreakdown: ClassBreakdownItem[];
-}
-
-export interface DirectionSummary {
-  etcAmount: number;
-  etcCount: number;
-  annualPassAmount: number;
-  annualPassCount: number;
-  totalAmount: number;
-  totalCount: number;
-  segments: SegmentSummaryItem[];
-  missingSegments?: string[];
 }
 
 export interface AnalyticsSummaryResponse {
   status: string;
+  hasData: boolean;
   meta: {
     stretch: FilterStretch;
-    entryPlaza: { plazaId: number; plazaOrder: number; plazaName: string };
-    exitPlaza: { plazaId: number; plazaOrder: number; plazaName: string };
-    direction: DirectionMode;
+    plaza: FilterPlaza | null;
     paymentMode: PaymentMode;
   };
   kpis: {
@@ -90,15 +68,13 @@ export interface AnalyticsSummaryResponse {
     grandTotalAmount: number;
     grandTotalCount: number;
   };
-  forward: DirectionSummary;
-  reverse: DirectionSummary | null;
+  plazas: PlazaCollection[];
+  classBreakdown: ClassBreakdownItem[];
 }
 
 export interface ActiveAnalyticsFilters {
   stretchId: number;
-  entryPlazaId: number;
-  exitPlazaId: number;
-  direction: DirectionMode;
+  plazaId: number | null;
   months: string[];
   vehicleClassIds: number[];
   paymentMode: PaymentMode;

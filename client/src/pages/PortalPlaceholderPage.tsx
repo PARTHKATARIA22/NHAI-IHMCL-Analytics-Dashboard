@@ -161,7 +161,7 @@ export function PortalPlaceholderPage({
             </div>
 
             <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-600">
-              Closed-loop pairwise analytics &amp; dashboard views will appear here in Phase 4 &amp; Phase 5.
+              Toll plaza collection analytics become available when dashboard access is enabled.
             </div>
           </div>
         )}
