@@ -17,4 +17,7 @@ export const env = {
   supabaseAnonKey: (process.env.SUPABASE_ANON_KEY || '').trim(),
   supabaseServiceRoleKey: (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim(),
   adminBootstrapSecret: (process.env.ADMIN_BOOTSTRAP_SECRET || '').trim(),
+  mongoUri: (process.env.MONGODB_URI || '').trim(),
+  mongoDbName: (process.env.MONGODB_DB_NAME || '').trim(),
+  mongoCollectionName: (process.env.MONGODB_COLLECTION_NAME || 'plaza_tariffs').trim(),
 };

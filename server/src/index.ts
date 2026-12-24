@@ -1,5 +1,6 @@
 import { createApp } from './app.js';
 import { env } from './config/env.js';
+import { closeMongo } from './db/mongo.js';
 import { closePool } from './db/pool.js';
 
 const app = createApp();
@@ -14,7 +15,7 @@ const server = app.listen(env.port, () => {
 const shutdown = async (signal: string) => {
   console.log(`Received ${signal}, shutting down...`);
   server.close(async () => {
-    await closePool();
+    await Promise.allSettled([closePool(), closeMongo()]);
     process.exit(0);
   });
 };
