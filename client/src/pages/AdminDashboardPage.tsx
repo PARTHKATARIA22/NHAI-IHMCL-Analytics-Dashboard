@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import {
   BarChart3,
+  Building2,
   CheckCircle2,
   Eye,
   EyeOff,
@@ -27,8 +28,10 @@ type UserFilterTab = 'pending' | 'all' | 'toll_plaza' | 'ihmcl';
 
 export function AdminDashboardPage({
   onOpenDashboard,
+  onOpenTariffs,
 }: {
   onOpenDashboard?: () => void;
+  onOpenTariffs?: () => void;
 }) {
   const { profile: currentAdmin } = useAuth();
   const [activeSection, setActiveSection] = useState<'users' | 'locations' | 'upload'>('users');
@@ -260,16 +263,28 @@ export function AdminDashboardPage({
       <TopBar
         subtitle="Admin Control Center • User Verification & Scope Assignment"
         actions={
-          onOpenDashboard ? (
-            <button
-              type="button"
-              onClick={onOpenDashboard}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-800 cursor-pointer"
-            >
-              <BarChart3 className="h-3.5 w-3.5" />
-              Analytics Dashboard
-            </button>
-          ) : undefined
+          <div className="flex items-center gap-2">
+            {onOpenTariffs && (
+              <button
+                type="button"
+                onClick={onOpenTariffs}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-medium text-indigo-800 hover:bg-indigo-100 cursor-pointer"
+              >
+                <Building2 className="h-3.5 w-3.5" />
+                Plaza Tariffs
+              </button>
+            )}
+            {onOpenDashboard && (
+              <button
+                type="button"
+                onClick={onOpenDashboard}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-800 cursor-pointer"
+              >
+                <BarChart3 className="h-3.5 w-3.5" />
+                Analytics Dashboard
+              </button>
+            )}
+          </div>
         }
       />
 

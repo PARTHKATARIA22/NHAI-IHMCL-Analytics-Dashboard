@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
+  Building2,
   Download,
   Loader2,
   LogOut,
@@ -32,6 +33,7 @@ type DashboardTab = 'plazas' | 'class' | 'charts';
 
 interface DashboardPageProps {
   onOpenAdmin?: () => void;
+  onOpenTariffs?: () => void;
   onOpenUpload?: () => void;
 }
 
@@ -60,7 +62,7 @@ function DashboardSkeleton() {
   );
 }
 
-export function DashboardPage({ onOpenAdmin, onOpenUpload }: DashboardPageProps) {
+export function DashboardPage({ onOpenAdmin, onOpenTariffs, onOpenUpload }: DashboardPageProps) {
   const { profile, signOut } = useAuth();
   const [filterMeta, setFilterMeta] = useState<AnalyticsFiltersResponse | null>(null);
   const [activeFilters, setActiveFilters] = useState<ActiveAnalyticsFilters | null>(null);
@@ -229,6 +231,16 @@ export function DashboardPage({ onOpenAdmin, onOpenUpload }: DashboardPageProps)
           </div>
 
           <div className="flex items-center gap-2">
+            {profile?.role === 'admin' && onOpenTariffs && (
+              <button
+                type="button"
+                onClick={onOpenTariffs}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-medium text-indigo-800 hover:bg-indigo-100 cursor-pointer"
+              >
+                <Building2 className="h-3.5 w-3.5" />
+                Plaza Tariffs
+              </button>
+            )}
             {profile?.role === 'admin' && onOpenAdmin && (
               <button
                 type="button"

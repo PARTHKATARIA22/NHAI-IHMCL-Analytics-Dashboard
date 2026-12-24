@@ -5,11 +5,12 @@ import { AdminDashboardPage } from './pages/AdminDashboardPage.tsx';
 import { AuthPage } from './pages/AuthPage.tsx';
 import { DashboardPage } from './pages/DashboardPage.tsx';
 import { PendingVerificationPage } from './pages/PendingVerificationPage.tsx';
+import { PlazaTariffsPage } from './pages/PlazaTariffsPage.tsx';
 import { PortalPlaceholderPage } from './pages/PortalPlaceholderPage.tsx';
 
 function AppRouter() {
   const { configured, session, profile, loading, authError, signOut, refreshProfile } = useAuth();
-  const [adminView, setAdminView] = useState<'admin' | 'dashboard'>('dashboard');
+  const [adminView, setAdminView] = useState<'admin' | 'dashboard' | 'tariffs'>('dashboard');
   const [ihmclView, setIhmclView] = useState<'upload' | 'dashboard'>('upload');
 
   useEffect(() => {
@@ -87,10 +88,24 @@ function AppRouter() {
   }
 
   if (profile.role === 'admin') {
+    if (adminView === 'tariffs') {
+      return (
+        <PlazaTariffsPage
+          onOpenDashboard={() => setAdminView('dashboard')}
+          onOpenAdmin={() => setAdminView('admin')}
+        />
+      );
+    }
     return adminView === 'dashboard' ? (
-      <DashboardPage onOpenAdmin={() => setAdminView('admin')} />
+      <DashboardPage
+        onOpenAdmin={() => setAdminView('admin')}
+        onOpenTariffs={() => setAdminView('tariffs')}
+      />
     ) : (
-      <AdminDashboardPage onOpenDashboard={() => setAdminView('dashboard')} />
+      <AdminDashboardPage
+        onOpenDashboard={() => setAdminView('dashboard')}
+        onOpenTariffs={() => setAdminView('tariffs')}
+      />
     );
   }
 
